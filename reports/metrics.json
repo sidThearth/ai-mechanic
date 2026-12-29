@@ -1,0 +1,45 @@
+{
+  "dataset": "synthetic (see src/synth.py), no external data",
+  "sample_rate_hz": 16000,
+  "clip_duration_s": 1.5,
+  "train_normal_clips": 240,
+  "validation_normal_clips": 80,
+  "test_clips": 160,
+  "test_anomaly_clips": 80,
+  "threshold": 0.4952590745656359,
+  "threshold_rule": "95th percentile of validation-normal scores",
+  "roc_auc": 0.9464062500000001,
+  "accuracy": 0.88125,
+  "precision": 0.9178082191780822,
+  "recall": 0.8375,
+  "f1": 0.8758169934640523,
+  "confusion_matrix": [
+    [
+      74,
+      6
+    ],
+    [
+      13,
+      67
+    ]
+  ],
+  "per_fault_recall": {
+    "bearing_whine": {
+      "n": 19,
+      "recall": 0.7894736842105263
+    },
+    "cavitation": {
+      "n": 21,
+      "recall": 1.0
+    },
+    "imbalance": {
+      "n": 17,
+      "recall": 0.47058823529411764
+    },
+    "looseness": {
+      "n": 23,
+      "recall": 1.0
+    }
+  },
+  "false_alarm_rate_on_test_normals": 0.075
+}
