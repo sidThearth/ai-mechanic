@@ -112,3 +112,25 @@ Synthetic recheck: periodicity raised imbalance recall 0.353 to
 0.647 and AUC 0.948 to 0.951, but did not generalise to MIMII.
 Honest read: hand-crafted clip-level features are weak on real data;
 next step is frame-level log-mel embeddings and more training clips.
+
+## Paper v3: all machine types/ids, log-mel, level shortcut (30 Dec 2026)
+
+Expanded to fan+pump+slider+valve x ids 00/02/04/06 (16 machine-ids,
+4800 clips, official Zenodo 3678171 blocks, CRC-verified), 150 train
++ 50 validation + 50/50 test per id. Run:
+`.venv/bin/python src/download_mimii_v3.py` then
+`.venv/bin/python src/train_v3.py`. Full numbers and honest caveats in
+`reports/V3_NOTES.md` and `reports/metrics_v3.json`.
+
+Mean AUC over 16 machine-ids: v1 IsolationForest 0.6539, v1
+OneClassSVM 0.7671, log-mel pooled SVM 0.7884, log-mel pool+delta SVM
+0.7974, DCASE-style frame log-mel autoencoder 0.6840, time-features
+SVM 0.8205, **3 RMS level features SVM 0.8423**, log-mel+time fusion
+0.8095. After Holm correction only the IsolationForest deficit is
+significant at n=16 ids; the improvements are consistent in sign but
+not proven. The RMS win is a level shortcut: under a test-only gain
+change of -6..+6 dB, RMS/time collapse to chance (0.34-0.55), while
+log-mel pooling degrades least (0.58-0.75). The synthetic benchmark
+was RMS-normalised by design, so this shortcut is invisible there.
+Next: gain-normalised log-mel, full ~1000 train clips/id, related
+work, endorser, draft. No SOTA or acceptance claim.

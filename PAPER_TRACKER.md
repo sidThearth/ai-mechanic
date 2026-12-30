@@ -33,3 +33,11 @@ Real data is much harder: synthetic AUC 0.95 drops to 0.69 IsolationForest, 0.80
 Git rule 29 Dec 2026: commit and push new AI Mechanic changes to GitHub every time.
 
 Rohith review 29 Dec 2026: DCASE Task2 established, idea not novel, published AUC fan 0.888 pump 0.941 vs ours 0.795. Angle failure story synthetic collapse, blind listening vs model, arXiv workshop.
+
+## V3 batch done 30 Dec 2026
+- [x] Frame-level log-mel embeddings vs current features: pooled log-mel SVM 0.7884, pool+delta 0.7974, frame AE (64 mel, 5-frame context, MLP 128-32-128) 0.6840, vs v1 SVM 0.7671 / IF 0.6539 mean AUC over 16 ids. Frame AE at CPU scale is weak; pooled embeddings win in point estimate.
+- [x] More clips and all machine types/ids: fan+pump+slider+valve x 00/02/04/06, 4800 clips, 150 train/id (v2: 100, 4 ids). Learning curve 50/100/150: log-mel 0.7468/0.7781/0.7884 still improving, RMS saturates.
+- [x] Significance stats: bootstrap CIs over machine-ids, paired Wilcoxon/sign vs v1 SVM, Holm correction. Only IF deficit significant after correction; log-mel +0.030, RMS +0.075 not significant at n=16.
+- [x] Level-shortcut finding: 3 RMS features SVM 0.8423 best overall, but gain probe -6..+6 dB test-only collapses RMS/time to chance 0.34-0.55; log-mel pool degrades least. Second synthetic-to-real failure mode: synthetic was RMS-normalised so shortcut was invisible.
+- [x] Figures models/learning-curve/gain-robustness v3, reports/V3_NOTES.md, reports/dashboard_v3.json for dashboard sync.
+- Next: gain-normalised log-mel pooling, full ~900-1000 train clips/id, 128 mel, related work 15 papers by 9 Feb 2027, endorser by 16 Feb, LaTeX draft by 16 Feb. Angle strengthened: synthetic collapse + level shortcut + gain brittleness + blind human vs model. Still no acceptance/SOTA claim.

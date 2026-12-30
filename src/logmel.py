@@ -1,0 +1,100 @@
+"""Frame-level log-mel features (NumPy/SciPy only, no librosa).
+
+Paper v3: the v1/v2 clip-level hand-crafted features collapsed on real
+MIMII audio (synthetic AUC 0.946 -> real mean AUC 0.689 IsolationForest,
+0.795 OneClassSVM). This module provides the standard DCASE-style
+representation those features lacked: a log-mel spectrogram kept at
+frame level, so models can score short time windows instead of one
+mean/std summary per 10 s clip.
+
+Defaults follow the DCASE 2020 Task 2 baseline geometry (1024-sample
+frames, 512 hop at 16 kHz, 5-frame context) but with 64 mel bands
+instead of 128, keeping the lightweight-CPU angle of the project.
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy.fft import rfft
+
+FRAME_LEN = 1024       # 64 ms at 16 kHz
+HOP = 512              # 32 ms
+N_MEL = 64
+FMIN = 50.0
+CONTEXT = 5            # frames concatenated per embedding (t-2 .. t+2)
+
+
+def _mel_filterbank(sr: int, n_fft: int, n_mel: int = N_MEL,
+                    fmin: float = FMIN) -> np.ndarray:
+    low_mel = 2595 * np.log10(1 + fmin / 700)
+    high_mel = 2595 * np.log10(1 + (sr / 2) / 700)
+    mel_points = np.linspace(low_mel, high_mel, n_mel + 2)
+    hz_points = 700 * (10 ** (mel_points / 2595) - 1)
+    bins = np.floor((n_fft + 1) * hz_points / sr).astype(int)
+    fb = np.zeros((n_mel, n_fft // 2 + 1))
+    for m in range(1, n_mel + 1):
+        left, centre, right = bins[m - 1], bins[m], bins[m + 1]
+        for k in range(left, centre):
+            if centre > left:
+                fb[m - 1, k] = (k - left) / (centre - left)
+        for k in range(centre, right):
+            if right > centre:
+                fb[m - 1, k] = (right - k) / (right - centre)
+    return fb
+
+
+_FB_CACHE: dict[tuple, np.ndarray] = {}
+
+
+def logmel_frames(signal: np.ndarray, sr: int = 16_000,
+                  n_mel: int = N_MEL) -> np.ndarray:
+    """Log-mel spectrogram, shape (n_frames, n_mel), float32.
+
+    A 10 s MIMII clip yields 311 frames. No per-clip normalisation:
+    level differences stay in the representation and each per-machine
+    model standardises using its own normal training clips.
+    """
+    signal = np.asarray(signal, dtype=np.float64)
+    if signal.ndim > 1:
+        signal = signal.mean(axis=1)
+    signal = signal - signal.mean()
+    if len(signal) < FRAME_LEN:
+        signal = np.pad(signal, (0, FRAME_LEN - len(signal)))
+    n_frames = 1 + (len(signal) - FRAME_LEN) // HOP
+    idx = (np.arange(FRAME_LEN)[None, :]
+           + HOP * np.arange(n_frames)[:, None])
+    frames = signal[idx] * np.hanning(FRAME_LEN)
+    power = (np.abs(rfft(frames, n=FRAME_LEN, axis=1)) ** 2) / FRAME_LEN
+    key = (sr, n_mel)
+    if key not in _FB_CACHE:
+        _FB_CACHE[key] = _mel_filterbank(sr, FRAME_LEN, n_mel)
+    mel_energy = power @ _FB_CACHE[key].T
+    return np.log(np.maximum(mel_energy, 1e-12)).astype(np.float32)
+
+
+def pooled_embedding(frames: np.ndarray) -> np.ndarray:
+    """Clip-level summary of log-mel frames: mean/std/p95 per band."""
+    return np.concatenate([frames.mean(axis=0), frames.std(axis=0),
+                           np.percentile(frames, 95, axis=0)]).astype(
+                               np.float32)
+
+
+def context_embeddings(frames: np.ndarray,
+                       context: int = CONTEXT) -> np.ndarray:
+    """Stack `context` consecutive frames per row (edge-padded).
+
+    Shape (n_frames, context * n_mel). This is the frame-level
+    embedding the DCASE baseline autoencoder consumes.
+    """
+    if context % 2 == 0:
+        raise ValueError("context must be odd")
+    pad = context // 2
+    padded = np.pad(frames, ((pad, pad), (0, 0)), mode="edge")
+    windows = np.lib.stride_tricks.sliding_window_view(
+        padded, context, axis=0)          # (n_frames, n_mel, context)
+    # Frame-major order: [t-2 bands, t-1 bands, ..., t+2 bands].
+    return windows.transpose(0, 2, 1).reshape(len(frames), -1).astype(
+        np.float32)
+
+
+POOLED_DIM = 3 * N_MEL
+CONTEXT_DIM = CONTEXT * N_MEL
