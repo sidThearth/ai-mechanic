@@ -1,0 +1,393 @@
+{
+  "experiment": "Paper v4: gain-normalised log-mel pooling + full training set (all MIMII dev clips)",
+  "dataset": "DCASE 2020 Task2 dev derived from MIMII (Zenodo 3678171 / 3384388, CC BY-SA 4.0); fan+pump+slider+valve, ids 00/02/04/06, ALL train/test clips, 18019 clips",
+  "protocol": "per machine-id OneClassSVM, normal-only; validation = train-pool[150:200] and primary test = first 50 normal + 50 anomaly per id, identical clips to v3; full train = all other train clips (384-918/id); threshold 95th pct validation-normal; mean AUC over 16 machine-ids primary, full-test mean AUC secondary",
+  "models": [
+    {
+      "name": "v1",
+      "mean_auc_full_train": 0.7718,
+      "ci95_over_machine_ids": [
+        0.6853,
+        0.8538
+      ],
+      "full_test_mean_auc": 0.7703,
+      "mean_auc_150_train": 0.7671,
+      "per_machine_mean_auc": {
+        "fan": 0.8038,
+        "pump": 0.7868,
+        "slider": 0.7834,
+        "valve": 0.713
+      },
+      "pooled_recall": 0.485,
+      "pooled_false_alarm_rate": 0.0912
+    },
+    {
+      "name": "rms",
+      "mean_auc_full_train": 0.8641,
+      "ci95_over_machine_ids": [
+        0.7875,
+        0.9316
+      ],
+      "full_test_mean_auc": 0.8668,
+      "mean_auc_150_train": 0.8423,
+      "per_machine_mean_auc": {
+        "fan": 0.9332,
+        "pump": 0.7487,
+        "slider": 0.8894,
+        "valve": 0.8851
+      },
+      "pooled_recall": 0.675,
+      "pooled_false_alarm_rate": 0.0712
+    },
+    {
+      "name": "logmel_pool",
+      "mean_auc_full_train": 0.8075,
+      "ci95_over_machine_ids": [
+        0.7431,
+        0.8725
+      ],
+      "full_test_mean_auc": 0.8069,
+      "mean_auc_150_train": 0.7884,
+      "per_machine_mean_auc": {
+        "fan": 0.7727,
+        "pump": 0.8593,
+        "slider": 0.8632,
+        "valve": 0.7348
+      },
+      "pooled_recall": 0.4725,
+      "pooled_false_alarm_rate": 0.085
+    },
+    {
+      "name": "logmel_pool_delta",
+      "mean_auc_full_train": 0.8139,
+      "ci95_over_machine_ids": [
+        0.7479,
+        0.8808
+      ],
+      "full_test_mean_auc": 0.8091,
+      "mean_auc_150_train": 0.7974,
+      "per_machine_mean_auc": {
+        "fan": 0.7647,
+        "pump": 0.8566,
+        "slider": 0.8889,
+        "valve": 0.7456
+      },
+      "pooled_recall": 0.4838,
+      "pooled_false_alarm_rate": 0.085
+    },
+    {
+      "name": "gn_logmel_pool",
+      "mean_auc_full_train": 0.7293,
+      "ci95_over_machine_ids": [
+        0.6512,
+        0.8112
+      ],
+      "full_test_mean_auc": 0.7289,
+      "mean_auc_150_train": 0.7277,
+      "per_machine_mean_auc": {
+        "fan": 0.6631,
+        "pump": 0.7371,
+        "slider": 0.8303,
+        "valve": 0.6869
+      },
+      "pooled_recall": 0.3738,
+      "pooled_false_alarm_rate": 0.085
+    },
+    {
+      "name": "gn_logmel_pool_delta",
+      "mean_auc_full_train": 0.7594,
+      "ci95_over_machine_ids": [
+        0.6854,
+        0.8361
+      ],
+      "full_test_mean_auc": 0.7555,
+      "mean_auc_150_train": 0.7523,
+      "per_machine_mean_auc": {
+        "fan": 0.6715,
+        "pump": 0.7905,
+        "slider": 0.8668,
+        "valve": 0.7089
+      },
+      "pooled_recall": 0.43,
+      "pooled_false_alarm_rate": 0.0912
+    },
+    {
+      "name": "fn_logmel_pool_delta",
+      "mean_auc_full_train": 0.7297,
+      "ci95_over_machine_ids": [
+        0.6618,
+        0.8039
+      ],
+      "full_test_mean_auc": 0.7336,
+      "mean_auc_150_train": 0.7308,
+      "per_machine_mean_auc": {
+        "fan": 0.6474,
+        "pump": 0.7386,
+        "slider": 0.8647,
+        "valve": 0.668
+      },
+      "pooled_recall": 0.3563,
+      "pooled_false_alarm_rate": 0.0788
+    },
+    {
+      "name": "logmel128_pool_delta",
+      "mean_auc_full_train": 0.8219,
+      "ci95_over_machine_ids": [
+        0.7568,
+        0.8865
+      ],
+      "full_test_mean_auc": 0.8216,
+      "mean_auc_150_train": 0.8026,
+      "per_machine_mean_auc": {
+        "fan": 0.7759,
+        "pump": 0.8618,
+        "slider": 0.9008,
+        "valve": 0.7493
+      },
+      "pooled_recall": 0.4975,
+      "pooled_false_alarm_rate": 0.0737
+    },
+    {
+      "name": "gn_logmel128_pool_delta",
+      "mean_auc_full_train": 0.7666,
+      "ci95_over_machine_ids": [
+        0.6955,
+        0.8403
+      ],
+      "full_test_mean_auc": 0.7613,
+      "mean_auc_150_train": 0.7557,
+      "per_machine_mean_auc": {
+        "fan": 0.7037,
+        "pump": 0.7777,
+        "slider": 0.8724,
+        "valve": 0.7125
+      },
+      "pooled_recall": 0.4113,
+      "pooled_false_alarm_rate": 0.08
+    }
+  ],
+  "learning_curve_oneclass_svm": {
+    "logmel_pool_delta": {
+      "150": {
+        "mean_auc": 0.7974,
+        "ci95_over_machine_ids": [
+          0.7268243750000001,
+          0.8681518749999999
+        ],
+        "n_train_per_id_min": 150,
+        "n_train_per_id_max": 150
+      },
+      "300": {
+        "mean_auc": 0.8091999999999999,
+        "ci95_over_machine_ids": [
+          0.7412475,
+          0.877875
+        ],
+        "n_train_per_id_min": 300,
+        "n_train_per_id_max": 300
+      },
+      "full": {
+        "mean_auc": 0.81395,
+        "ci95_over_machine_ids": [
+          0.747949375,
+          0.8808
+        ],
+        "n_train_per_id_min": 384,
+        "n_train_per_id_max": 918
+      }
+    },
+    "gn_logmel_pool_delta": {
+      "150": {
+        "mean_auc": 0.75235,
+        "ci95_over_machine_ids": [
+          0.675649375,
+          0.830525
+        ],
+        "n_train_per_id_min": 150,
+        "n_train_per_id_max": 150
+      },
+      "300": {
+        "mean_auc": 0.7623500000000001,
+        "ci95_over_machine_ids": [
+          0.6872731249999999,
+          0.839525625
+        ],
+        "n_train_per_id_min": 300,
+        "n_train_per_id_max": 300
+      },
+      "full": {
+        "mean_auc": 0.759425,
+        "ci95_over_machine_ids": [
+          0.6854193749999999,
+          0.8360756249999999
+        ],
+        "n_train_per_id_min": 384,
+        "n_train_per_id_max": 918
+      }
+    },
+    "rms": {
+      "150": {
+        "mean_auc": 0.842325,
+        "ci95_over_machine_ids": [
+          0.7595737500000002,
+          0.9161756249999999
+        ],
+        "n_train_per_id_min": 150,
+        "n_train_per_id_max": 150
+      },
+      "300": {
+        "mean_auc": 0.8524,
+        "ci95_over_machine_ids": [
+          0.77159875,
+          0.9244525
+        ],
+        "n_train_per_id_min": 300,
+        "n_train_per_id_max": 300
+      },
+      "full": {
+        "mean_auc": 0.8641,
+        "ci95_over_machine_ids": [
+          0.787474375,
+          0.9315518749999998
+        ],
+        "n_train_per_id_min": 384,
+        "n_train_per_id_max": 918
+      }
+    }
+  },
+  "gain_robustness_mean_auc_analytic": {
+    "rms": {
+      "-6dB": 0.4703125,
+      "-3dB": 0.37617500000000004,
+      "+3dB": 0.520975,
+      "+6dB": 0.499375,
+      "random_uniform_-6_to_+6dB": 0.491525
+    },
+    "v1": {
+      "-6dB": 0.45425000000000004,
+      "-3dB": 0.506825,
+      "+3dB": 0.666925,
+      "+6dB": 0.6257999999999999,
+      "random_uniform_-6_to_+6dB": 0.565175
+    },
+    "logmel_pool_delta": {
+      "-6dB": 0.6107,
+      "-3dB": 0.702575,
+      "+3dB": 0.7718750000000001,
+      "+6dB": 0.691975,
+      "random_uniform_-6_to_+6dB": 0.6822999999999999
+    }
+  },
+  "gain_robustness_mean_auc_empirical_waveform": {
+    "gn_logmel_pool_delta": {
+      "-6dB": 0.759425,
+      "+6dB": 0.759425,
+      "random_uniform_-6_to_+6dB": 0.759425
+    },
+    "fn_logmel_pool_delta": {
+      "-6dB": 0.7296750000000001,
+      "+6dB": 0.7296750000000001,
+      "random_uniform_-6_to_+6dB": 0.7296750000000001
+    }
+  },
+  "significance_vs_logmel_pool_delta_full_train": {
+    "v1": {
+      "mean_diff": -0.0422,
+      "ci95": [
+        -0.09115062499999999,
+        -0.0013487500000000428
+      ],
+      "wins": 6,
+      "losses": 10,
+      "wilcoxon_p": 0.104583740234375,
+      "wilcoxon_p_holm": 0.373779296875,
+      "sign_test_p": 0.454498291015625
+    },
+    "rms": {
+      "mean_diff": 0.050149999999999965,
+      "ci95": [
+        -0.03405250000000005,
+        0.12282499999999996
+      ],
+      "wins": 11,
+      "losses": 5,
+      "wilcoxon_p": 0.09344482421875,
+      "wilcoxon_p_holm": 0.373779296875,
+      "sign_test_p": 0.210113525390625
+    },
+    "logmel_pool": {
+      "mean_diff": -0.0064499999999999905,
+      "ci95": [
+        -0.016850624999999987,
+        0.004700000000000003
+      ],
+      "wins": 5,
+      "losses": 10,
+      "wilcoxon_p": 0.244198530761502,
+      "wilcoxon_p_holm": 0.488397061523004,
+      "sign_test_p": 0.30175781249999994
+    },
+    "gn_logmel_pool": {
+      "mean_diff": -0.0846,
+      "ci95": [
+        -0.11895062500000003,
+        -0.050600000000000006
+      ],
+      "wins": 1,
+      "losses": 14,
+      "wilcoxon_p": 0.0012063162374292998,
+      "wilcoxon_p_holm": 0.008444213662005099,
+      "sign_test_p": 0.0009765625
+    },
+    "gn_logmel_pool_delta": {
+      "mean_diff": -0.05452500000000001,
+      "ci95": [
+        -0.08187562500000002,
+        -0.029298750000000026
+      ],
+      "wins": 1,
+      "losses": 14,
+      "wilcoxon_p": 0.0014697736899423487,
+      "wilcoxon_p_holm": 0.008818642139654092,
+      "sign_test_p": 0.0009765625
+    },
+    "fn_logmel_pool_delta": {
+      "mean_diff": -0.08427500000000002,
+      "ci95": [
+        -0.12075125000000002,
+        -0.051900000000000016
+      ],
+      "wins": 1,
+      "losses": 14,
+      "wilcoxon_p": 0.0008052762369668134,
+      "wilcoxon_p_holm": 0.006442209895734507,
+      "sign_test_p": 0.0009765625
+    },
+    "logmel128_pool_delta": {
+      "mean_diff": 0.00799999999999998,
+      "ci95": [
+        -0.004475000000000014,
+        0.02127499999999996
+      ],
+      "wins": 8,
+      "losses": 7,
+      "wilcoxon_p": 0.3066241230648338,
+      "wilcoxon_p_holm": 0.488397061523004,
+      "sign_test_p": 1.0
+    },
+    "gn_logmel128_pool_delta": {
+      "mean_diff": -0.047375000000000014,
+      "ci95": [
+        -0.07360062500000003,
+        -0.022623750000000033
+      ],
+      "wins": 3,
+      "losses": 12,
+      "wilcoxon_p": 0.004514052854917141,
+      "wilcoxon_p_holm": 0.022570264274585704,
+      "sign_test_p": 0.03515625
+    }
+  },
+  "honest_angle": "Synthetic AUC 0.946 collapses on real MIMII; absolute-level (RMS) features are a brittle shortcut under gain change. V4 tests whether gain-normalised log-mel keeps the spectral signal without the level shortcut, at full training scale. No SOTA or acceptance claim; DCASE Task 2 is established.",
+  "notes": "Gain-normalised variants were named as the next experiment in v3 before v4 data was downloaded; primary test clips are the v3 test clips, so v4 is a same-test comparison, not a fresh held-out confirmation. Full-test AUC uses clips never used for model selection in v2/v3 beyond the first 50/50. No acceptance or SOTA claim."
+}

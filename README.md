@@ -134,3 +134,25 @@ log-mel pooling degrades least (0.58-0.75). The synthetic benchmark
 was RMS-normalised by design, so this shortcut is invisible there.
 Next: gain-normalised log-mel, full ~1000 train clips/id, related
 work, endorser, draft. No SOTA or acceptance claim.
+
+## Paper v4: gain-normalised log-mel + full training set (31 Dec 2026)
+
+All 18,019 DCASE 2020 Task 2 dev clips (434-968 train/id, full test
+set), same validation and primary test clips as v3 for comparability.
+Run: `.venv/bin/python src/download_mimii_v4.py` then
+`.venv/bin/python src/train_v4.py`. Full numbers and honest caveats in
+`reports/V4_NOTES.md` and `reports/metrics_v4.json`.
+
+Full-train mean AUC over 16 machine-ids: raw log-mel pool+delta
+0.8139 (v3 scale 0.7974), 128-mel pool+delta 0.8219, RMS 0.8641,
+**gain-normalised log-mel pool+delta 0.7594**. Per-clip level removal
+is exactly gain-invariant on real clips (empirically verified from
+scaled waveforms, AUC unchanged at -6/+6/random dB) but costs a
+significant 0.055 AUC (Holm p 0.009, worse on 15/16 ids): absolute
+level carries genuine fault information in this dataset, not only a
+shortcut. The trade-off is quantified: raw wins with a calibrated
+microphone, gain-normalised wins under any gain mismatch of 3 dB or
+more (random gain: 0.759 vs 0.682), RMS collapses to chance. More
+training clips help raw log-mel and RMS, gain-normalised saturates by
+300 clips/id. Next: gain augmentation / explicit calibrated level
+feature, related work, endorser, draft. No SOTA or acceptance claim.

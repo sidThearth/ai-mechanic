@@ -78,6 +78,38 @@ def pooled_embedding(frames: np.ndarray) -> np.ndarray:
                                np.float32)
 
 
+def pooled_delta_embedding(frames: np.ndarray) -> np.ndarray:
+    """Pooled embedding plus mean |frame delta| per band (4 * n_mel)."""
+    return np.concatenate(
+        [pooled_embedding(frames),
+         np.abs(np.diff(frames, axis=0)).mean(axis=0)]).astype(np.float32)
+
+
+def gain_normalised_frames(frames: np.ndarray,
+                           mode: str = "clip") -> np.ndarray:
+    """Remove absolute level from log-mel frames (paper v4).
+
+    Scaling a waveform by gain g adds the constant 2*ln(g) to every
+    log-mel entry (power spectrogram), so subtracting a level
+    statistic makes the representation exactly gain-invariant, up to
+    the 1e-12 energy floor in logmel_frames.
+
+    mode="clip": subtract the per-clip grand mean (one scalar). Keeps
+        relative level dynamics over time and across bands; removes
+        only overall loudness.
+    mode="frame": subtract each frame's mean across bands. Keeps only
+        spectral shape per frame; also removes frame-to-frame level
+        dynamics, which may carry genuine fault energy.
+    """
+    frames = np.asarray(frames, dtype=np.float64)
+    if mode == "clip":
+        return (frames - frames.mean()).astype(np.float32)
+    if mode == "frame":
+        return (frames - frames.mean(axis=1, keepdims=True)).astype(
+            np.float32)
+    raise ValueError(mode)
+
+
 def context_embeddings(frames: np.ndarray,
                        context: int = CONTEXT) -> np.ndarray:
     """Stack `context` consecutive frames per row (edge-padded).
