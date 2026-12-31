@@ -156,3 +156,23 @@ more (random gain: 0.759 vs 0.682), RMS collapses to chance. More
 training clips help raw log-mel and RMS, gain-normalised saturates by
 300 clips/id. Next: gain augmentation / explicit calibrated level
 feature, related work, endorser, draft. No SOTA or acceptance claim.
+
+## Paper v5: gain augmentation (31 Dec 2026)
+
+Middle path from v4: keep level, train with exact gain augmentation
+on pooled embeddings (mean/p95 blocks shift by 2*ln(g), std/delta
+invariant) at tolerance widths +/-3, +/-6, +/-12 dB, random
+U(-6,+6) copies, 64 and 128 mel, same splits/detector as v4.
+Run: `.venv/bin/python src/train_v5.py` (reuses v4 feature cache).
+Full numbers and honest caveats in `reports/V5_NOTES.md` and
+`reports/metrics_v5.json`.
+
+Augmentation interpolates between raw and gain-normalised, it does
+not beat both. aug3: 0.7743 calibrated / 0.7362 random gain, strictly
+between raw64 (0.8139 / 0.6724) and gn64 (0.7594 / 0.7594). aug6 and
+wider match gn within noise (0.7525 / 0.7527) and never beat gn128
+(0.7666 everywhere) under uncontrolled gain. The clear win is
+threshold behaviour: raw false-alarm rate on normal clips goes
+0.085 -> 0.998 at +6 dB test gain, aug6 stays near nominal
+(0.089 -> 0.148). Next: explicit calibrated level feature, related
+work, endorser, draft. No SOTA or acceptance claim.

@@ -110,6 +110,39 @@ def gain_normalised_frames(frames: np.ndarray,
     raise ValueError(mode)
 
 
+def shift_pooled_gain(X: np.ndarray, gains_db, n_mel: int = N_MEL
+                      ) -> np.ndarray:
+    """Exact pooled-embedding transform for a per-clip gain change.
+
+    Pooled layout is mean/std/p95/delta blocks of n_mel each. Scaling
+    a waveform by g adds 2*ln(g) to every log-mel entry, so the mean
+    and p95 blocks shift by that constant while std and delta blocks
+    are invariant (up to the 1e-12 energy floor in logmel_frames).
+    gains_db is a scalar or one value per row of X.
+    """
+    X = np.asarray(X, dtype=np.float64).copy()
+    gains = np.atleast_1d(np.asarray(gains_db, dtype=np.float64))
+    if gains.size == 1:
+        gains = np.full(len(X), gains[0])
+    shift = 2 * np.log(10 ** (gains / 20.0))
+    X[:, :n_mel] += shift[:, None]
+    X[:, 2 * n_mel:3 * n_mel] += shift[:, None]
+    return X
+
+
+def gain_augment_pooled(X: np.ndarray, gains_db,
+                        n_mel: int = N_MEL) -> np.ndarray:
+    """Replicate pooled embeddings at each gain in gains_db (v5).
+
+    Training-time gain augmentation without touching waveforms: each
+    training clip appears once per listed gain, teaching the detector
+    a tolerance band around the recorded level instead of deleting
+    level entirely (gain_normalised_frames) or trusting it exactly
+    (raw pooled embedding).
+    """
+    return np.vstack([shift_pooled_gain(X, g, n_mel) for g in gains_db])
+
+
 def context_embeddings(frames: np.ndarray,
                        context: int = CONTEXT) -> np.ndarray:
     """Stack `context` consecutive frames per row (edge-padded).
