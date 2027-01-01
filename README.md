@@ -176,3 +176,27 @@ threshold behaviour: raw false-alarm rate on normal clips goes
 0.085 -> 0.998 at +6 dB test gain, aug6 stays near nominal
 (0.089 -> 0.148). Next: explicit calibrated level feature, related
 work, endorser, draft. No SOTA or acceptance claim.
+
+## Paper v6: explicit calibrated level feature (1 Jan 2027)
+
+Middle path from v5: gain-normalised log-mel embedding plus
+absolute level as one explicit scalar (log-mel grand mean) with
+a controlled weight applied after standardisation, swept
+w=0.5..16 at 64 mel and w=1..8 at 128 mel, plus level-only and
+level-scalar gain augmentation. Same splits/detector as v4/v5.
+Run: `.venv/bin/python src/train_v6.py` (reuses v4 feature
+cache). Full numbers and honest caveats in `reports/V6_NOTES.md`
+and `reports/metrics_v6.json`. Related-work list started in
+`reports/RELATED_WORK.md` (15 papers).
+
+Small weights dominate gain-normalised in point estimate at both
+ends (gn128+level w1: 0.7678 calibrated and 0.7678 random gain,
+vs gn128 0.7666 everywhere) and beat v5 aug3 under random gain
+(gn64+level w2: 0.7653/0.7568 vs aug3 0.7743/0.7362), with
+false-alarm rate near nominal at +/-6 dB where aug3 alarms on
+58-87% of normals. Nothing is significant after Holm correction
+at n=16, and raw still wins calibrated (0.8139/0.8219). The
+level scalar alone is worse than chance (0.4610, vs RMS 0.8641):
+grand-mean log level is not loudness. Next: RMS-like level
+scalar, related-work full reads, endorser, draft. No SOTA or
+acceptance claim.

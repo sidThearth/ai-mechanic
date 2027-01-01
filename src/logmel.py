@@ -163,3 +163,40 @@ def context_embeddings(frames: np.ndarray,
 
 POOLED_DIM = 3 * N_MEL
 CONTEXT_DIM = CONTEXT * N_MEL
+
+
+def level_scalar_from_pooled(X: np.ndarray, n_mel: int = N_MEL
+                             ) -> np.ndarray:
+    """Per-clip level scalar from a raw pooled embedding (v6).
+
+    The level removed by gain_normalised_frames(mode="clip") is the
+    grand mean of the log-mel frames, which equals the mean of the
+    pooled mean-block. Returning it as one explicit scalar lets a
+    detector use calibrated level with a controlled weight instead
+    of implicitly through all 2*n_mel mean/p95 dimensions (raw) or
+    not at all (gn). A waveform gain of g dB shifts this scalar by
+    2*ln(10**(g/20)) and leaves the gn embedding unchanged.
+    """
+    X = np.asarray(X, dtype=np.float64)
+    return X[:, :n_mel].mean(axis=1, keepdims=True)
+
+
+def gn_plus_level(gn_X: np.ndarray, raw_X: np.ndarray,
+                  n_mel: int = N_MEL) -> np.ndarray:
+    """gn pooled embedding with the level scalar appended (v6)."""
+    return np.hstack([np.asarray(gn_X, dtype=np.float64),
+                      level_scalar_from_pooled(raw_X, n_mel)])
+
+
+def shift_level_gain(X: np.ndarray, gains_db) -> np.ndarray:
+    """Exact gain transform for gn+level / level-only matrices.
+
+    Only the last column (the level scalar) moves, by
+    2*ln(10**(g/20)) per row; every gn column is invariant.
+    """
+    X = np.asarray(X, dtype=np.float64).copy()
+    gains = np.atleast_1d(np.asarray(gains_db, dtype=np.float64))
+    if gains.size == 1:
+        gains = np.full(len(X), gains[0])
+    X[:, -1] += 2 * np.log(10 ** (gains / 20.0))
+    return X
